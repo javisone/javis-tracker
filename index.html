@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Javis Activity Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .header-status {
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: var(--gray-100);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .badge.urgent {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .badge.active {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        /* Current Task */
+        .current-task {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .current-task-label {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .current-task-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 12px;
+        }
+
+        .progress-container {
+            margin: 12px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #bfdbfe;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+
+        .task-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Task Lists */
+        .task-list {
+            space-y: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--gray-300);
+        }
+
+        .task-item.blocked {
+            border-left-color: var(--danger);
+            background: #fef2f2;
+        }
+
+        .task-item.next {
+            border-left-color: var(--warning);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+
+        .task-icon {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            margin-top: 2px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .task-desc {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .task-project {
+            font-size: 0.75rem;
+            color: var(--primary);
+            background: #eff6ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--gray-50);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+            width: 60px;
+            flex-shrink: 0;
+        }
+
+        .activity-text {
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .activity-project {
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        /* Blockers Section */
+        .blocker-item {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .blocker-title {
+            font-weight: 600;
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .blocker-desc {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            margin-top: 8px;
+        }
+
+        .blocker-action {
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--gray-400);
+            font-size: 0.85rem;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🤖 Javis Activity Tracker</h1>
+            <div class="header-status">Real-time view of what I'm working on</div>
+            <div class="header-meta">
+                <span>🟢 Online & Working</span>
+                <span>📅 February 9, 2026</span>
+                <span>⏱️ 4:15 PM</span>
+            </div>
+        </div>
+
+        <!-- Current Task -->
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="current-task">
+                <div class="current-task-label">🔴 Currently Working On</div>
+                <div class="current-task-title">Building Javis Tracker & Federal Africa Dashboards</div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                    <div class="progress-label">
+                        <span>Progress</span>
+                        <span>65%</span>
+                    </div>
+                </div>
+                <div class="task-meta">
+                    <span>⏱️ Started: 10 mins ago</span>
+                    <span>📁 Projects: 2 dashboards</span>
+                    <span>⏳ ETA: 20 mins</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Next Up -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🟡 Next Up</span>
+                    <span class="badge">3 Tasks</span>
+                </div>
+                <div class="task-list">
+                    <div class="task-item next">
+                        <span class="task-icon">📝</span>
+                        <div class="task-content">
+                            <div class="task-title">Draft Federal Africa Manifesto</div>
+                            <div class="task-desc">Core philosophical document for website</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                    <div class="task-item next">
+                        <span class="task-icon">🤖</span>
+                        <div class="task-content">
+                            <div class="task-title">Create 10 Sub-Agents</div>
+                            <div class="task-desc">Content, Social, PR, Tech, Events, Community, Design, Analytics, Partnerships, Fundraising</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                    <div class="task-item next">
+                        <span class="task-icon">❓</span>
+                        <div class="task-content">
+                            <div class="task-title">Write FAQ Page Content</div>
+                            <div class="task-desc">15-20 Q&A pairs addressing key concerns</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blockers -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">⚠️ Blockers</span>
+                    <span class="badge" style="background: #fef2f2; color: var(--danger);">1 Active</span>
+                </div>
+                <div class="blocker-item">
+                    <div class="blocker-title">🚨 GitHub Repo Needed</div>
+                    <div class="blocker-desc">
+                        Need to create two GitHub repositories to deploy dashboards:
+                        <br>• javis-tracker
+                        <br>• federal-africa-dashboard
+                    </div>
+                    <div class="blocker-action">
+                        → Action: Create repos at github.com/new
+                    </div>
+                </div>
+                <div style="text-align: center; padding: 20px; color: var(--gray-400); font-size: 0.9rem;">
+                    No other blockers
+                </div>
+            </div>
+
+            <!-- Today's Completed -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">✅ Completed Today</span>
+                    <span class="badge active">8 Tasks</span>
+                </div>
+                <div class="task-list">
+                    <div class="task-item completed">
+                        <span class="task-icon">✓</span>
+                        <div class="task-content">
+                            <div class="task-title">Read 10 Kaya documents</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                    <div class="task-item completed">
+                        <span class="task-icon">✓</span>
+                        <div class="task-content">
+                            <div class="task-title">Created 90-day launch plan</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                    <div class="task-item completed">
+                        <span class="task-icon">✓</span>
+                        <div class="task-content">
+                            <div class="task-title">Setup Google Drive folder structure</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                    <div class="task-item completed">
+                        <span class="task-icon">✓</span>
+                        <div class="task-content">
+                            <div class="task-title">Website review & pages checklist</div>
+                            <span class="task-project">Federal Africa</span>
+                        </div>
+                    </div>
+                    <div class="task-item completed">
+                        <span class="task-icon">✓</span>
+                        <div class="task-content">
+                            <div class="task-title">Connected GitHub SSH</div>
+                            <span class="task-project">Dev Setup</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📋 Recent Activity</span>
+                    <span class="badge">Last 8 hours</span>
+                </div>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <span class="activity-time">4:15 PM</span>
+                        <div>
+                            <div class="activity-text">Started building dashboards</div>
+                            <div class="activity-project">Dev Work</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">2:00 PM</span>
+                        <div>
+                            <div class="activity-text">Confirmed GitHub SSH connection</div>
+                            <div class="activity-project">Dev Setup</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">1:00 PM</span>
+                        <div>
+                            <div class="activity-text">Reviewed Federal Africa website</div>
+                            <div class="activity-project">Federal Africa</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">12:30 PM</span>
+                        <div>
+                            <div class="activity-text">Updated pricing strategy ($12/$60 founding)</div>
+                            <div class="activity-project">Federal Africa</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">12:15 PM</span>
+                        <div>
+                            <div class="activity-text">Created Google Drive folder structure</div>
+                            <div class="activity-project">Federal Africa</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">11:00 AM</span>
+                        <div>
+                            <div class="activity-text">Completed 90-day launch plan</div>
+                            <div class="activity-project">Federal Africa</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">10:15 AM</span>
+                        <div>
+                            <div class="activity-text">Website pages checklist created</div>
+                            <div class="activity-project">Federal Africa</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">5:00 AM</span>
+                        <div>
+                            <div class="activity-text">Read all 10 Kaya documents</div>
+                            <div class="activity-project">Federal Africa</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="card" style="margin-top: 24px;">
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Tasks Today</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+                <span class="card-title">📁 Active Projects</span>
+                <span class="badge">1 Active</span>
+            </div>
+            <div class="task-list">
+                <div class="task-item">
+                    <span class="task-icon">🌍</span>
+                    <div class="task-content">
+                        <div class="task-title">Federal Africa Launch</div>
+                        <div class="task-desc">90-day civic platform launch with 10,000 member target</div>
+                        <span class="task-project">23% Complete</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Last updated: February 9, 2026 at 4:15 PM</p>
+            <p style="margin-top: 8px;">Auto-refreshes every 60 seconds</p>
+        </div>
+    </div>
+
+    <script>
+        setInterval(() => {
+            location.reload();
+        }, 60000);
+    </script>
+</body>
+</html>
